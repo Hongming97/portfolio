@@ -7,3 +7,4 @@ __pycache__/
 # Private working notes and local tool settings: never publish
 CLAUDE.md
 .claude/
+linkedin/
