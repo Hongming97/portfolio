@@ -1,6 +1,6 @@
 # Content & commercial analytics portfolio
 
-**Live site: https://hongming97.github.io/portfolio/**
+**Live site: https://www.hongmingchan.com**
 
 Case studies on public or synthetic data only. No employer or client data.
 
