@@ -23,6 +23,7 @@ src/quadrant.py           case study 2: reach vs staying power quadrants (Top 10
 src/classifier.py         case study 3: hit classifier (needs scikit-learn; run after benchmark.py)
 src/deck_automation.py    case study 4: synthetic weekly data -> validated Top 20 .pptx (needs python-pptx)
 src/rpi_synthetic.py      flagship: synthetic portfolio for the RPI demo
+src/site_meta.py          link-preview cards, Open Graph tags, sitemap.xml, robots.txt (rerun after title changes)
 docs/                     GitHub Pages site (hub + case studies)
 ```
 
