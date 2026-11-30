@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which assets actually earn their keep? | Hong Ming Chan</title>
+<meta name="description" content="The Relative Performance Index: a revenue-attribution model that tells a subscription business what each title, course or feature really earns against what it cost. Rebuilt on synthetic data.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  .pain .card h3 { font-size: 21px; }
+  .pain .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--orange-wash); color: #b54708; display: grid; place-items: center; font-weight: 800; margin-bottom: 14px; }
+  .formula {
+    background: var(--dark); color: #fff; border-radius: 28px; padding: 36px 32px; margin-top: 8px;
+    display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center;
+  }
+  .formula .eq { font-size: clamp(24px, 3.4vw, 40px); font-weight: 700; line-height: 1.25; }
+  .formula .eq .frac { display: inline-grid; vertical-align: middle; text-align: center; margin-left: 10px; }
+  .formula .eq .frac span:first-child { border-bottom: 3px solid var(--orange); padding: 0 10px 4px; color: var(--orange); }
+  .formula .eq .frac span:last-child { padding: 4px 10px 0; }
+  .formula p { color: #d0d5dd; margin: 0; font-size: 16px; }
+  @media (max-width: 760px) { .formula { grid-template-columns: 1fr; } }
+  .streams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 900px) { .streams { grid-template-columns: repeat(2, 1fr); } }
+  .streams .card .k { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gray-400); }
+  .streams .card h3 { font-size: 20px; margin-top: 6px; }
+  .journey { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 18px; }
+  @media (max-width: 860px) { .journey { grid-template-columns: 1fr; } }
+  .journey .step { padding: 22px 24px; background: var(--gray-100); position: relative; }
+  .journey .step:first-child { border-radius: 24px 0 0 24px; }
+  .journey .step:last-child { border-radius: 0 24px 24px 0; }
+  @media (max-width: 860px) { .journey .step:first-child { border-radius: 24px 24px 0 0; } .journey .step:last-child { border-radius: 0 0 24px 24px; } }
+  .journey .step + .step { border-left: 2px dashed var(--axis); }
+  .journey .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: #fff; margin-bottom: 10px; }
+  .journey .b-new { background: var(--s1); } .journey .b-ret { background: #0e7c57; } .journey .b-ex { background: var(--gray-500); }
+  .steps5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 18px; counter-reset: s; }
+  @media (max-width: 900px) { .steps5 { grid-template-columns: 1fr; } }
+  .steps5 .card { counter-increment: s; padding: 20px; }
+  .steps5 .card::before { content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--dark); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .steps5 h3 { font-size: 18px; }
+  .steps5 p { font-size: 14px; color: var(--ink-2); margin: 0; }
+  .sliders { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 6px 0 18px; }
+  @media (max-width: 900px) { .sliders { grid-template-columns: repeat(2, 1fr); } }
+  .sliders label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+  .sliders output { font-weight: 700; color: var(--navy); }
+  input[type="range"] { accent-color: var(--orange-ink); width: 100%; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: 1fr; } }
+  .kpis .stat { padding: 18px 20px; border-radius: 18px; }
+  .kpis .value { font-size: 32px; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+  .presets span { font-size: 14px; color: var(--ink-2); margin-right: 4px; }
+  .presets button { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--axis); background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .presets button:hover { background: var(--gray-100); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+  @media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+  .two h3 { font-size: 18px; margin-bottom: 2px; }
+  .ind-table td:first-child { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 900px) { .pipe { grid-template-columns: 1fr 1fr; } }
+  .pipe .card { position: relative; }
+  .meter { height: 8px; border-radius: 999px; background: var(--gray-200); margin: 12px 0 6px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--orange-ink); border-radius: 999px; }
+  .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 900px) { .uses { grid-template-columns: 1fr; } }
+  .uses .card h3 { font-size: 19px; }
+  .uses .card .n { color: var(--orange-ink); font-weight: 800; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <nav class="navpill" aria-label="Main">
+    <div class="links">
+      <a class="nl" href="../../">Home</a>
+      <a class="nl" href="../../#services">What I do</a>
+      <a class="nl" href="../../#experience">Experience</a>
+    </div>
+    <a class="brand" href="../../"><span class="mark">HM</span>HONG MING</a>
+    <div class="links right">
+      <a class="nl active" href="../../#work">Work</a>
+      <a class="nl" href="../../#about">About</a>
+      <a class="nl cta" href="../../#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Flagship · Revenue attribution model</div>
+  <h1>Which assets actually <span class="hl">earn their keep</span>?</h1>
+  <p class="lede">A subscription business is paid one monthly fee, but it spends money title by title, course by course, feature by feature.
+  So nobody can say what any single asset earned. I designed the <strong>Relative Performance Index (RPI)</strong> to close that gap:
+  it attributes shared revenue to each asset and sets it against what that asset cost.</p>
+  <p class="notice" style="margin-top:18px">I built and ran this model in my current role. This page is a from-scratch rebuild on <strong>synthetic data</strong>:
+  every asset, number and weight below is invented, and no company data is used.</p>
+</header>
+
+<section aria-labelledby="pain">
+  <h2 id="pain">The pain point</h2>
+  <div class="grid-4 pain" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><div class="ico">1</div><h3>Revenue is pooled, cost is not</h3>
+      <p class="small" style="margin:0">Finance can see total subscription revenue and the content team can see what each licence cost.
+      Nobody can join the two, so renewals and new deals are argued on views and instinct.</p></div>
+    <div class="card"><div class="ico">2</div><h3>Views are the wrong currency</h3>
+      <p class="small" style="margin:0">A minute watched by a loyal subscriber isn’t worth the same as the minute that won a new one or brought a lapsed one back.
+      Ranking by views overpays for comfort viewing and undervalues titles that bring people in.</p></div>
+    <div class="card"><div class="ico">3</div><h3>Answers arrive too late</h3>
+      <p class="small" style="margin:0">Pulling usage, finance and cost data from different teams by hand takes weeks.
+      By the time a quarterly review is ready, the budget decision has already been made.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How the index works</h2>
+  <div class="formula">
+    <div class="eq">RPI&nbsp;=<span class="frac"><span>Attributed revenue</span><span>Total cost</span></span></div>
+    <p><strong style="color:#fff">100% means the asset paid for itself.</strong> Because every asset is measured the same way,
+    the index can be compared across genres, markets, release dates and deal types. That comparison is the “relative” in the name.</p>
+  </div>
+  <div class="streams">
+    <div class="card"><div class="k">Pooled</div><h3>Subscription</h3><p class="small" style="margin:0">Split by each asset’s share of engagement points (see below).</p></div>
+    <div class="card"><div class="k">Pooled</div><h3>Advertising</h3><p class="small" style="margin:0">Split by each asset’s share of free-tier views.</p></div>
+    <div class="card"><div class="k">Direct</div><h3>Sponsorship</h3><p class="small" style="margin:0">Booked straight to the asset that carried it.</p></div>
+    <div class="card"><div class="k">Direct</div><h3>Syndication</h3><p class="small" style="margin:0">Resale income from other platforms, booked to the asset.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">Cost side: content or licence cost plus asset-specific marketing, both booked directly.</p>
+
+  <h3 style="margin-top:40px;font-size:24px">The key idea: not every user is worth the same</h3>
+  <p class="prose">Each paying user is tagged by where they are in their lifecycle when they watch. Using your own retention data, you give more points to the
+  user types who go on to stay longer. That way the subscription pool follows the titles that win and keep customers, not just the ones that fill hours.</p>
+  <div class="journey">
+    <div class="step"><span class="badge b-new">New subscriber</span><p style="margin:0">Signs up and starts with <em>Harbour Lights</em>. That title gets <strong>new-subscriber</strong> points for this user.</p></div>
+    <div class="step"><span class="badge b-ex">Existing subscriber</span><p style="margin:0">Moves on to <em>Neon Alley</em>. They’re already a customer, so it earns <strong>existing-subscriber</strong> points.</p></div>
+    <div class="step"><span class="badge b-ret">Returning subscriber</span><p style="margin:0">Goes quiet for a month, then comes back for <em>Paper Crowns</em>. That title gets <strong>returning-subscriber</strong> points for winning them back.</p></div>
+  </div>
+  <div class="steps5">
+    <div class="card"><h3>Segment</h3><p>Tag every paying user per month as new, returning or existing.</p></div>
+    <div class="card"><h3>Score</h3><p>Weight each type by how long that type typically stays.</p></div>
+    <div class="card"><h3>Consolidate</h3><p>Sum points per asset for reach (unique users) and depth (minutes).</p></div>
+    <div class="card"><h3>Blend</h3><p>Asset share = reach share × <em>b</em> + depth share × (1 − <em>b</em>).</p></div>
+    <div class="card"><h3>Calculate</h3><p>Subscription pool × blended share = the asset’s subscription revenue.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="try">
+  <h2 id="try">Try it on a synthetic portfolio</h2>
+  <p class="prose">48 invented assets over one quarter, in six patterns: tentpoles, acquisition magnets, win-back titles, comfort binges, free-tier reach and niche titles.
+  Change the weights and watch which assets pay back. Pick an industry to relabel the same model.</p>
+  <div class="card">
+    <div class="controls" style="justify-content:space-between">
+      <div class="seg" role="group" aria-label="Industry" id="ind-seg"></div>
+      <div class="presets"><span>Presets:</span>
+        <button type="button" data-p="naive">Minutes only</button>
+        <button type="button" data-p="equal">Equal users</button>
+        <button type="button" data-p="lifecycle">Lifecycle-weighted</button>
+      </div>
+    </div>
+    <div class="sliders">
+      <label><span><span id="lbl-w0">New</span> weight: <output id="o-w0"></output></span><input id="w0" type="range" min="0" max="5" step="0.5"></label>
+      <label><span><span id="lbl-w1">Returning</span> weight: <output id="o-w1"></output></span><input id="w1" type="range" min="0" max="5" step="0.5"></label>
+      <label><span><span id="lbl-w2">Existing</span> weight: <output id="o-w2"></output></span><input id="w2" type="range" min="0" max="5" step="0.5"></label>
+      <label><span>Reach vs depth: <output id="o-b"></output></span><input id="b" type="range" min="0" max="100" step="5"></label>
+    </div>
+    <div class="kpis">
+      <div class="stat card"><div class="value" id="k1"></div><div class="label">Portfolio RPI. It never moves: weights only shift revenue between assets</div></div>
+      <div class="stat card"><div class="value" id="k2"></div><div class="label" id="k2l"></div></div>
+      <div class="stat card"><div class="value" id="k3"></div><div class="label" id="k3l"></div></div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Cost vs attributed revenue</h3>
+        <p class="small" style="margin:0 0 6px">Above the diagonal, an asset paid for itself. Hover over a dot for details.</p>
+        <div class="legend" id="legend-sc"></div>
+        <div class="chart" id="chart-sc"></div>
+      </div>
+      <div>
+        <h3>Biggest movers vs “minutes only”</h3>
+        <p class="small" style="margin:0 0 6px">How much each asset’s RPI changes once users are weighted by lifecycle.</p>
+        <div class="legend" id="legend-mv"></div>
+        <div class="chart" id="chart-mv"></div>
+      </div>
+    </div>
+    <details><summary>Show all assets as a table</summary><div class="table-scroll" id="tbl"></div></details>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:19px">What the synthetic portfolio shows</h3>
+      <p class="small" style="margin:0" id="insight"></p></div>
+    <div class="card"><h3 style="font-size:19px">Why it matters for a budget</h3>
+      <p class="small" style="margin:0">Ranking by minutes alone tells you to renew comfort content and cut the titles that bring people in.
+      Lifecycle weighting moves budget towards the assets that win new and lapsed customers, which is where subscription growth comes from.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="any">
+  <h2 id="any">It works in any business with pooled revenue</h2>
+  <p class="prose">The same problem shows up wherever customers pay for access to a catalogue and the business pays for each item in it.</p>
+  <div class="card table-scroll">
+    <table class="ind-table">
+      <tr><th>Industry</th><th>The “asset”</th><th>Pooled revenue</th><th>Lifecycle signal</th><th>Decision it informs</th></tr>
+      <tr><td>Streaming &amp; OTT</td><td>Titles, seasons</td><td>Subscriptions, ads</td><td>New, returning, existing subscribers</td><td>Licence renewals, acquisition bids, syndication pricing</td></tr>
+      <tr><td>Telco</td><td>Bundled apps and partner services</td><td>Plan revenue</td><td>Plan upgrades, churn saves, base</td><td>Which partners to keep in bundles, at what fee</td></tr>
+      <tr><td>News &amp; publishing</td><td>Sections, columns, newsletters</td><td>Subscriptions, ads</td><td>Paywall converts, win-backs, loyal readers</td><td>Newsroom budget, which desks to grow</td></tr>
+      <tr><td>SaaS</td><td>Features, modules</td><td>Seat or plan revenue</td><td>Trial converts, reactivations, retained accounts</td><td>Roadmap investment, packaging, pricing tiers</td></tr>
+      <tr><td>E-learning</td><td>Courses, instructors</td><td>Memberships</td><td>New, returning, continuing learners</td><td>Course commissioning, instructor revenue share</td></tr>
+      <tr><td>Music &amp; audio</td><td>Artists, podcasts</td><td>Subscriptions</td><td>New, returning, existing listeners</td><td>Exclusive deals, original podcast budgets</td></tr>
+      <tr><td>Fitness &amp; clubs</td><td>Classes, programmes, instructors</td><td>Memberships</td><td>Joiners, rejoiners, regulars</td><td>Timetable and instructor pay</td></tr>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="ops">
+  <h2 id="ops">From quarterly spreadsheet to self-serve</h2>
+  <p class="prose">A model only helps if its answers arrive before the decision does. Here is the pipeline I’d set up, and how much of each step can realistically be automated.</p>
+  <div class="pipe">
+    <div class="card"><h3 style="font-size:19px">Engagement metrics</h3><div class="meter"><span style="width:100%"></span></div><p class="small" style="margin:0"><strong>Fully automated.</strong> SQL jobs build user tags and points every quarter.</p></div>
+    <div class="card"><h3 style="font-size:19px">Cost data</h3><div class="meter"><span style="width:50%"></span></div><p class="small" style="margin:0"><strong>Half automated.</strong> Scripted pull from the deal tracker, checked with local teams.</p></div>
+    <div class="card"><h3 style="font-size:19px">Revenue data</h3><div class="meter"><span style="width:50%"></span></div><p class="small" style="margin:0"><strong>Half automated.</strong> Finance pools land in the warehouse at quarter start.</p></div>
+    <div class="card"><h3 style="font-size:19px">Dashboards &amp; AI chatbot</h3><div class="meter"><span style="width:100%"></span></div><p class="small" style="margin:0"><strong>Fully automated.</strong> Dashboards and a natural-language chatbot on the warehouse table refresh automatically, so leaders can ask without filing a request.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="uses">
+  <h2 id="uses">Decisions it supports</h2>
+  <div class="uses">
+    <div class="card"><div class="n">01</div><h3>Launch-week benchmarking</h3><p class="small" style="margin:0">Track a new release against same-type peers while it airs, so promotion can be adjusted in time.</p></div>
+    <div class="card"><div class="n">02</div><h3>Post-mortem reviews</h3><p class="small" style="margin:0">One agreed number per title, rather than five competing views.</p></div>
+    <div class="card"><div class="n">03</div><h3>Content cost benchmarks</h3><p class="small" style="margin:0">What a genre or market typically returns per dollar sets a fair price ceiling for the next deal.</p></div>
+    <div class="card"><div class="n">04</div><h3>Syndication pricing</h3><p class="small" style="margin:0">Price resale rights from what the asset earned on the home platform.</p></div>
+    <div class="card"><div class="n">05</div><h3>Original production cases</h3><p class="small" style="margin:0">Project the return on a commission from the RPI of comparable titles.</p></div>
+    <div class="card"><div class="n">06</div><h3>Annual budget planning</h3><p class="small" style="margin:0">Allocate next year’s content budget by category and market on expected return, not on last year’s spend.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="limits" class="prose">
+  <h2 id="limits">What to be careful about</h2>
+  <ul>
+    <li><strong>Attribution is a model, not a measurement.</strong> It shares revenue out by a rule that everyone has agreed; it doesn’t prove one title caused a subscription.</li>
+    <li><strong>The weights need evidence.</strong> Calibrate them from a retention study on your own users, and revisit them each year.</li>
+    <li><strong>Run it per market.</strong> Revenue pools and user behaviour differ by country, so attribute within each market before rolling up.</li>
+    <li><strong>Reach vs depth is a choice.</strong> An even 50/50 blend is a sensible start. Show the sensitivity, as the sliders above do, before anyone treats a ranking as final.</li>
+  </ul>
+  <p class="small">Previous: <a href="../reach-vs-staying-power/">Reach vs staying power</a> · Code: <a href="https://github.com/Hongming97/portfolio" target="_blank" rel="noopener">GitHub repository</a></p>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <h2>Let’s connect</h2>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/hong-ming-chan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hong Ming Chan · All figures on this page are synthetic. No employer or client data is used anywhere in this portfolio.</span>
+      <span>Design adapted from the JCREA portfolio template by Jayesh Patil (Figma Community)</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

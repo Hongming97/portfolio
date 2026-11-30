@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automating the weekly Top 20 deck | Hong Ming Chan</title>
+<meta name="description" content="A weekly content review deck generated end to end from raw extracts: validation, ranking, commentary drafts and native PowerPoint charts. Shown on synthetic data.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  .pipe5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 16px; counter-reset: s; }
+  @media (max-width: 1000px) { .pipe5 { grid-template-columns: 1fr; } }
+  .pipe5 .card { counter-increment: s; padding: 20px; }
+  .pipe5 .card::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--orange-ink); color: #fff; font-weight: 800; margin-bottom: 10px; }
+  .pipe5 h3 { font-size: 19px; }
+  .pipe5 .who { font-size: 13px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .05em; margin-top: 10px; }
+  .pipe5 p { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
+  .slide { background: #fff; border: 1px solid var(--gray-200); border-radius: 16px; aspect-ratio: 16 / 9; padding: 2.2% 3%; display: grid;
+    grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr auto; gap: 1.6% 3%; box-shadow: 0 18px 40px rgba(16,24,40,.08); overflow: hidden; font-size: clamp(8px, 1.05vw, 13px); }
+  .slide .st { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
+  .slide .st b { font-size: 2.1em; color: var(--navy); }
+  .slide .st span { color: var(--gray-500); }
+  .slide .chartbox svg { width: 100%; height: auto; display: block; }
+  .slide table { font-size: 0.92em; }
+  .slide th { background: var(--dark); color: #fff; padding: 0.35em 0.6em; }
+  .slide td { padding: 0.22em 0.6em; border-bottom: 1px solid var(--gray-100); color: var(--navy); }
+  .slide tr:nth-child(even) td { background: var(--gray-100); }
+  .slide .tbl { grid-row: 2 / 4; grid-column: 2; overflow: hidden; }
+  .slide .notes { background: var(--orange-wash); border-radius: 10px; padding: 0.8em 1em; }
+  .slide .notes b { color: #b54708; }
+  .slide .notes ul { margin: 0.3em 0 0; padding-left: 1.2em; }
+  .mv-up { color: #067647; font-weight: 700; } .mv-down { color: #b42318; font-weight: 700; } .mv-new { color: var(--orange-ink); font-weight: 800; } .mv-flat { color: var(--gray-400); }
+  .checks li { list-style: none; margin: 6px 0; } .checks li::before { content: "✓"; color: #067647; font-weight: 800; margin-right: 10px; }
+  .checks { padding: 0; margin: 0; }
+  @media (max-width: 760px) { .slide { aspect-ratio: auto; grid-template-columns: 1fr; } .slide .tbl { grid-row: auto; grid-column: auto; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <nav class="navpill" aria-label="Main">
+    <div class="links">
+      <a class="nl" href="../../">Home</a>
+      <a class="nl" href="../../#services">What I do</a>
+      <a class="nl" href="../../#experience">Experience</a>
+    </div>
+    <a class="brand" href="../../"><span class="mark">HM</span>HONG MING</a>
+    <div class="links right">
+      <a class="nl active" href="../../#work">Work</a>
+      <a class="nl" href="../../#about">About</a>
+      <a class="nl cta" href="../../#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Case study 4 · Reporting automation</div>
+  <h1>Automating the weekly <span class="hl">Top 20</span> deck</h1>
+  <p class="lede">Every week a content team needs a Top 20 review for each market: charts, ranked tables, week-on-week moves and a few lines on what changed.
+  Done by hand, that means hours of export, paste, re-rank and reformat. I automated this in my role. Here is the same pipeline rebuilt end to end on <strong>synthetic data</strong>.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+    <a class="btn btn-primary" href="sample-top20-deck.pptx" download>Download the generated deck (.pptx) ↓</a>
+    <a class="btn btn-ghost" href="#preview">See a slide</a>
+  </div>
+  <p class="small muted" style="margin-top:14px">“Streamline+”, its titles and every number here are invented. Python (pandas, python-pptx).</p>
+</header>
+
+<section aria-labelledby="pain">
+  <h2 id="pain">The pain point</h2>
+  <div class="grid-4" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h3 style="font-size:20px">Hours on formatting, minutes on insight</h3><p class="small" style="margin:0">Most of the effort goes into pasting numbers and fixing charts, leaving little time to say what the numbers mean.</p></div>
+    <div class="card"><h3 style="font-size:20px">Silent errors</h3><p class="small" style="margin:0">A wrong week pasted into one market, a missed new entry or a stale header date. Nobody spots these until a leader asks.</p></div>
+    <div class="card"><h3 style="font-size:20px">A hard Monday deadline</h3><p class="small" style="margin:0">The review meeting doesn’t move. When data arrives late, the analyst is the buffer.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="pipe">
+  <h2 id="pipe">The pipeline</h2>
+  <div class="pipe5">
+    <div class="card"><h3>Ingest</h3><p>Read the weekly viewer extracts for every market.</p><div class="who">Code</div></div>
+    <div class="card"><h3>Validate</h3><p>Check for duplicates, missing weeks, thin markets and bad values before anything is built.</p><div class="who">Code</div></div>
+    <div class="card"><h3>Transform</h3><p>Top 20 per market, rank change against last week, new entries and category mix.</p><div class="who">Code</div></div>
+    <div class="card"><h3>Narrate</h3><p>Rule-based drafts: the leader, new entries, biggest climber and faller, category share.</p><div class="who">Code drafts, analyst edits</div></div>
+    <div class="card"><h3>Build</h3><p>A .pptx with native, editable charts and tables, the same layout every week.</p><div class="who">Code, analyst signs off</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:19px">QA checks run on every build</h3><ul class="checks small" id="checks"></ul></div>
+    <div class="card"><h3 style="font-size:19px">What stays human</h3><p class="small" style="margin:0">The commentary is a draft, not a verdict. The analyst adds context the data can’t see, such as a marketing push, a competitor launch or a holiday,
+      and decides what leadership needs to hear. Automation moves the analyst’s time from pasting to thinking.</p></div>
+  </div>
+</section>
+
+<section id="preview" aria-labelledby="prev-h">
+  <h2 id="prev-h">See a generated slide</h2>
+  <p class="prose">This is a web rendering of the market slide the script writes into the deck. Pick a market and a week. The table, arrows and draft commentary all come from the same code.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Market" id="mkt"></div>
+    <label>Week ending<select id="wk"></select></label>
+  </div>
+  <div class="slide" id="slide"></div>
+</section>
+
+<section aria-labelledby="else" class="prose">
+  <h2 id="else">The same pattern works for any recurring pack</h2>
+  <ul>
+    <li><strong>Retail:</strong> weekly sales by store and category, with top movers and stock alerts.</li>
+    <li><strong>Telco:</strong> the weekly KPI pack covering adds, churn, ARPU by plan and network incidents.</li>
+    <li><strong>Finance:</strong> month-end variance packs with commentary drafts on the biggest variances.</li>
+    <li><strong>Marketing:</strong> campaign performance by channel, with the week’s winners and losers called out.</li>
+  </ul>
+  <p>If the structure repeats, the slides can be generated. Analyst time is better spent on the two sentences that change a decision.</p>
+  <p class="small">Previous: <a href="../hit-classifier/">Can you spot a hit before it launches?</a> · <a href="../../#work">All work</a></p>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <h2>Let’s connect</h2>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/hong-ming-chan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hong Ming Chan · All data on this page is synthetic. No employer or client data is used anywhere in this portfolio.</span>
+      <span>Design adapted from the JCREA portfolio template by Jayesh Patil (Figma Community)</span>
+    </div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.DECK;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("checks").innerHTML = D.checks.map((c) => `<li>${esc(c.check)} <span class="muted">(${esc(c.detail)})</span></li>`).join("");
+  let mkt = D.markets[2], wk = D.weeks[D.weeks.length - 1];
+  const seg = document.getElementById("mkt");
+  seg.innerHTML = D.markets.map((m) => `<button type="button" data-v="${m}" aria-pressed="${m === mkt}">${m}</button>`).join("");
+  seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mkt = b.dataset.v;
+    seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
+  const sel = document.getElementById("wk");
+  sel.innerHTML = D.weeks.map((w) => `<option ${w === wk ? "selected" : ""}>${w}</option>`).join("");
+  sel.addEventListener("input", () => { wk = sel.value; draw(); });
+  function mv(m) {
+    if (m === "NEW") return '<span class="mv-new">NEW</span>';
+    const n = parseInt(m, 10);
+    return n > 0 ? `<span class="mv-up">▲${n}</span>` : n < 0 ? `<span class="mv-down">▼${-n}</span>` : '<span class="mv-flat">–</span>';
+  }
+  function draw() {
+    const d = D.preview[mkt][wk];
+    const top = d.rows.slice(0, 10), max = top[0].uv;
+    const W = 420, rowH = 24, left = 130, H = top.length * rowH + 6;
+    const bars = top.map((r, i) => {
+      const w = (r.uv / max) * (W - left - 60), y = i * rowH + 3;
+      const name = r.title.length > 18 ? r.title.slice(0, 17) + "…" : r.title;
+      return `<text x="${left - 8}" y="${y + 15}" text-anchor="end" font-size="12" fill="#344054">${esc(name)}</text>` +
+        `<rect x="${left}" y="${y + 3}" width="${w}" height="16" rx="3" fill="#e8681f"/>` +
+        `<text x="${left + w + 6}" y="${y + 15}" font-size="11" fill="#475467">${Math.round(r.uv / 1000)}K</text>`;
+    }).join("");
+    document.getElementById("slide").innerHTML =
+      `<div class="st"><b>${esc(mkt)}: Top 20 titles</b><span>Week ending ${esc(wk)}</span></div>` +
+      `<div class="chartbox"><div style="font-weight:700;color:#344054;margin-bottom:4px">Top 10 by weekly unique viewers</div>` +
+      `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top 10 titles by weekly unique viewers">${bars}</svg></div>` +
+      `<div class="tbl"><table><tr><th>#</th><th>Title</th><th>Category</th><th class="num">UV</th><th>vs LW</th></tr>` +
+      d.rows.map((r) => `<tr><td>${r.rank}</td><td>${esc(r.title)}</td><td>${esc(r.category)}</td><td class="num">${r.uv.toLocaleString()}</td><td>${mv(r.move)}</td></tr>`).join("") +
+      `</table></div>` +
+      `<div class="notes"><b>Draft commentary (analyst to review)</b><ul>${d.notes.slice(0, 4).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

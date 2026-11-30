@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you spot a hit before it launches? | Hong Ming Chan</title>
+<meta name="description" content="A classifier that predicts which new Netflix releases will land in the top quartile, using only what a buyer knows before launch. Tested on titles it never saw.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  .scorer { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .scorer { grid-template-columns: 1fr; } }
+  .scorer .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .scorer select, .scorer input { width: 100%; }
+  .gauge { background: var(--gray-100); border-radius: 20px; padding: 24px; text-align: center; }
+  .gauge .p { font-size: 56px; font-weight: 800; color: var(--orange-ink); line-height: 1; }
+  .gauge .bar { height: 12px; background: var(--gray-200); border-radius: 999px; margin: 18px 0 8px; position: relative; overflow: hidden; }
+  .gauge .bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--orange-ink); border-radius: 999px; }
+  .gauge .base { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--navy); }
+  .miss li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <nav class="navpill" aria-label="Main">
+    <div class="links">
+      <a class="nl" href="../../">Home</a>
+      <a class="nl" href="../../#services">What I do</a>
+      <a class="nl" href="../../#experience">Experience</a>
+    </div>
+    <a class="brand" href="../../"><span class="mark">HM</span>HONG MING</a>
+    <div class="links right">
+      <a class="nl active" href="../../#work">Work</a>
+      <a class="nl" href="../../#about">About</a>
+      <a class="nl cta" href="../../#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Case study 3 · Predictive analytics</div>
+  <h1>Can you spot a <span class="hl">hit</span> before it launches?</h1>
+  <p class="lede">Buyers commit money months before anyone watches a title. I trained a classifier on 1,370 Netflix releases to predict which ones land in the top quartile,
+  using only what a buyer knows before launch. Then I tested it on 481 titles from 2026 that it had never seen.</p>
+  <p class="small muted">Data: Netflix “What We Watched” engagement reports and Top 10 data, both public. Python (pandas, scikit-learn).</p>
+</header>
+
+<section aria-labelledby="answer">
+  <h2 id="answer">The short answer</h2>
+  <div class="grid-4">
+    <div class="card stat"><div class="value" id="s-prec"></div><div class="label" id="s-prec-l"></div></div>
+    <div class="card stat"><div class="value" id="s-auc"></div><div class="label" id="s-auc-l"></div></div>
+    <div class="card stat"><div class="value">#1</div><div class="label">signal is how the previous season did. A franchise’s track record beats language, format and timing.</div></div>
+    <div class="card stat"><div class="value">Live</div><div class="label">events are the blind spot. Sport and concerts break out without warning, so the model can’t see them coming.</div></div>
+  </div>
+</section>
+
+<section aria-labelledby="lift">
+  <h2 id="lift">1. Does the ranking hold up on titles it never saw?</h2>
+  <p class="prose">The 2026 test titles are split into ten equal groups, from the model’s least likely hits to its most likely. If the model is useful, the actual hit rate should climb from left to right.</p>
+  <div class="card">
+    <div class="legend"><span class="key"><span class="sw" style="background:var(--s1)"></span>Actual hit rate</span>
+      <span class="key"><span class="sw" style="background:var(--ink-2);height:2px;border-radius:1px"></span>Base rate (25%)</span></div>
+    <div class="chart" id="chart-lift"></div>
+    <details><summary>Show as table</summary><div class="table-scroll" id="table-lift"></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="drivers">
+  <h2 id="drivers">2. What the model relies on</h2>
+  <p class="prose">How much the model’s accuracy (AUC) drops when each input is scrambled. The bigger the drop, the more the model depends on that input.</p>
+  <div class="card">
+    <div class="chart" id="chart-imp"></div>
+  </div>
+  <p class="prose small" style="margin-top:12px">Global availability matters because a title released in every market starts with a far bigger audience. Netflix publishes this flag, and a buyer knows the rights footprint before signing.</p>
+</section>
+
+<section aria-labelledby="try">
+  <h2 id="try">3. Score a title</h2>
+  <p class="prose">Describe a title as a buyer would see it before launch. The tool runs the same logistic regression that was tested above.</p>
+  <div class="card scorer">
+    <div class="controls">
+      <label>Type<select id="f-type"><option value="Show">Series</option><option value="Movie">Film</option></select></label>
+      <label>Language<select id="f-lang"></select></label>
+      <label>Format<select id="f-format"></select></label>
+      <label>Release window<select id="f-window"></select></label>
+      <label>Release day<select id="f-weekday"></select></label>
+      <label>Available globally?<select id="f-global"><option>Yes</option><option>No</option></select></label>
+      <label>Runtime (hours)<input id="f-runtime" type="number" min="0.5" max="40" step="0.5" value="6"></label>
+      <label>Previous season views (M, returning seasons)<input id="f-prior" type="number" min="0" step="0.5" value="0"></label>
+    </div>
+    <div class="gauge" aria-live="polite">
+      <div class="small">Chance of a top-quartile result</div>
+      <div class="p" id="g-p"></div>
+      <div class="bar"><span id="g-bar"></span><i class="base" id="g-base"></i></div>
+      <div class="small" id="g-txt"></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="miss">
+  <h2 id="miss">4. What it got wrong, and why that’s useful</h2>
+  <div class="grid-2">
+    <div class="card"><h3>Hits it didn’t see coming</h3><ul class="miss small" id="l-hits"></ul>
+      <p class="small" style="margin:0">Live sport and concerts are one-off events with no track record to learn from. Judge these on the size of the event, not with this model.</p></div>
+    <div class="card"><h3>“Sure things” that missed</h3><ul class="miss small" id="l-flops"></ul>
+      <p class="small" style="margin:0">All of these had strong signals on paper. Even good inputs don’t guarantee a hit, which is why the model screens titles rather than making the decision.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="method" class="prose">
+  <h2 id="method">Method</h2>
+  <ol>
+    <li><strong>Target.</strong> Whether a new release finished in the top 25% of views among new releases of the same type in the same half-year (from case study 1).</li>
+    <li><strong>Inputs, all known before launch.</strong> Type, language group, format, release window and weekday, runtime, global availability and, for returning seasons, the best half-year views of an earlier season. That earlier season is always taken from an earlier report, so the model never sees the future.</li>
+    <li><strong>Time split.</strong> Trained on releases from July 2024 to December 2025 and tested on January to June 2026, the way it would be used in practice.</li>
+    <li><strong>Models.</strong> A logistic regression, kept because it is transparent enough to run in this page, and a gradient-boosting model as a check. They score almost the same, so the simpler model stays. The baseline is the historical hit rate of the title’s language and format.</li>
+  </ol>
+  <h2>How I’d use it</h2>
+  <ul>
+    <li><strong>As a screen, not a verdict.</strong> Rank a long list of offers, then spend analyst and negotiation time on the top of the list.</li>
+    <li><strong>As a price check.</strong> Combine the predicted chance of a hit with case study 1’s benchmarks to get an expected-value range for the fee.</li>
+    <li><strong>With a human override for events.</strong> Live and one-off titles need their own judgement.</li>
+  </ul>
+  <h2>Limits</h2>
+  <ul>
+    <li>Only titles released on Netflix with a release date, measured on global totals.</li>
+    <li>No genre, cast or marketing spend in the public data. Adding these would probably improve the model.</li>
+    <li>Language is inferred from title scripts, so a few titles are mislabelled (see case study 1).</li>
+  </ul>
+  <p class="small">Previous: <a href="../reach-vs-staying-power/">Reach vs staying power</a> · Next: <a href="../deck-automation/">Automating the weekly Top 20 deck</a></p>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <h2>Let’s connect</h2>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/hong-ming-chan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hong Ming Chan · Built on public Netflix data only. No employer or client data is used anywhere in this portfolio.</span>
+      <span>Design adapted from the JCREA portfolio template by Jayesh Patil (Figma Community)</span>
+    </div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

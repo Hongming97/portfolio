@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which content is worth the money? | Hong Ming Chan</title>
+<meta name="description" content="Quartile benchmarks for 1,851 new Netflix releases by language, format and release window, built on Netflix's public engagement reports.">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<div class="topbar">
+  <nav class="navpill" aria-label="Main">
+    <div class="links">
+      <a class="nl" href="../../">Home</a>
+      <a class="nl" href="../../#services">What I do</a>
+      <a class="nl" href="../../#experience">Experience</a>
+    </div>
+    <a class="brand" href="../../"><span class="mark">HM</span>HONG MING</a>
+    <div class="links right">
+      <a class="nl active" href="../../#work">Work</a>
+      <a class="nl" href="../../#about">About</a>
+      <a class="nl cta" href="../../#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Case study 1 · Content analytics</div>
+  <h1>Which content is worth the money?</h1>
+  <p class="lede">A licence fee is only expensive or cheap relative to what similar titles deliver.
+  I built quartile benchmarks for 1,851 new Netflix releases (July 2024 to June 2026), cut by
+  language, format and release window, so any title can be judged against its real peer group.</p>
+  <p class="small muted">Data: Netflix “What We Watched” engagement reports (4 half-years) and Netflix Top 10 weekly data, both public.
+  Built with Python; Tableau Public version linked below.</p>
+</header>
+
+<section aria-labelledby="answer">
+  <h2 id="answer">The short answer</h2>
+  <div class="grid-4">
+    <div class="card stat"><div class="value">3.9×</div><div class="label">Median views of a new Korean series versus a new English one (9.3M vs 2.4M). 53% reach the top quartile, against a 25% base rate.</div></div>
+    <div class="card stat"><div class="value">57%</div><div class="label">of new limited series land in the top quartile. Returning seasons do no better than new Season 1s at the median (5.4M each).</div></div>
+    <div class="card stat"><div class="value">−41%</div><div class="label">lower median for films released in the last two months of a half (6.7M vs 11.2M). Judge them against their own window.</div></div>
+    <div class="card stat"><div class="value">49%</div><div class="label">of all new-series views go to the top 10% of titles (43% for films). The value is in the tail.</div></div>
+  </div>
+</section>
+
+<section aria-labelledby="lang">
+  <h2 id="lang">1. Language: where the dependable returns are</h2>
+  <p class="prose">Each bar spans the middle half of titles (25th to 75th percentile), the tick marks the median and the dot the 90th percentile.
+  A buyer should expect a typical title to land inside the bar; the dot shows what a hit looks like.</p>
+  <div class="card">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Content type" id="lang-type">
+        <button type="button" data-v="Show" aria-pressed="true">Series</button>
+        <button type="button" data-v="Movie" aria-pressed="false">Films</button>
+      </div>
+    </div>
+    <div class="chart" id="chart-lang"></div>
+    <details><summary>Show as table</summary><div class="table-scroll" id="table-lang"></div></details>
+  </div>
+  <p class="prose small" style="margin-top:12px">Views are Netflix’s own measure: hours viewed divided by runtime. A 16-episode K-drama is not
+  rewarded for its length, so the Korean lead is about audience size, not runtime.
+  Peer groups with fewer than 15 titles (for example Japanese films) are left out.</p>
+</section>
+
+<section aria-labelledby="format">
+  <h2 id="format">2. Format: limited series are the safest series bet</h2>
+  <div class="card">
+    <div class="chart" id="chart-format"></div>
+    <details><summary>Show as table</summary><div class="table-scroll" id="table-format"></div></details>
+  </div>
+  <p class="prose small" style="margin-top:12px">“Other TV” is titles with no season label in their name: mostly specials, stand-up, kids and unscripted one-offs.
+  Their low median is a reminder to benchmark them on their own, not against scripted series.</p>
+</section>
+
+<section aria-labelledby="window">
+  <h2 id="window">3. Release window: the same title looks weaker if it launched late</h2>
+  <p class="prose">Each report covers six months, so a title released in month 6 has had only weeks to build views.
+  Indexed to early releases (=100), late films score much lower. That is a measurement effect, not a quality one,
+  so every benchmark here is also available within its own window.</p>
+  <div class="card">
+    <div class="legend" id="legend-window"></div>
+    <div class="chart" id="chart-window"></div>
+    <details><summary>Show as table</summary><div class="table-scroll" id="table-window"></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="tool">
+  <h2 id="tool">4. Try it: where would a title land?</h2>
+  <p class="prose">Pick a peer group and enter a views forecast (or an actual result). The tool places it in that group’s quartiles,
+  and an optional value per view turns the bands into a fee range.</p>
+  <div class="card">
+    <div class="controls">
+      <label>Type<select id="t-type"><option value="Show">Series</option><option value="Movie">Film</option></select></label>
+      <label>Language<select id="t-lang"></select></label>
+      <label>Release window<select id="t-window">
+        <option value="">Any window</option>
+        <option>New: early (M1-2)</option><option>New: mid (M3-4)</option><option>New: late (M5-6)</option>
+      </select></label>
+      <label>Views (millions)<input id="t-views" type="number" min="0" step="0.1" value="6"></label>
+      <label>Value per view, US$ (illustrative)<input id="t-vpv" type="number" min="0" step="0.05" value="0.50"></label>
+    </div>
+    <div class="result" id="t-out" aria-live="polite"></div>
+    <p class="small muted" style="margin-top:10px">Value per view is a placeholder assumption you supply (for example ad revenue plus subscriber value per view).
+    It is not drawn from any company’s figures.</p>
+  </div>
+</section>
+
+<section aria-labelledby="method" class="prose">
+  <h2 id="method">Method</h2>
+  <ol>
+    <li><strong>Data.</strong> Four Netflix engagement reports (H2 2024 to H1 2026): 65,583 title-period rows with hours viewed, runtime and views.
+      The universe is the 1,851 titles whose Netflix release date falls inside the report half (442 films, 1,409 series),
+      so each is measured on its first half-year on the service.</li>
+    <li><strong>Language.</strong> The reports carry no language field, but they append the original-language title after “//”
+      (for example “Black Space // בלקספייס”). I tag language from that title’s script. Checked against Netflix’s own
+      English / Non-English split in the Top 10 data (3,543 matched titles), a non-English tag is right 98.7% of the time,
+      but 24% of non-English titles have no original-language suffix (“Lupin”). Those are corrected from the Top 10 category where it exists;
+      the rest stay in English, which slightly understates the gap.</li>
+    <li><strong>Format and window.</strong> Format comes from the title (“Limited Series”, “Season 1”, “Season 2+”).
+      Window is the release month within the half: early (1–2), mid (3–4), late (5–6).</li>
+    <li><strong>Quartiles.</strong> For each peer group: 25th, 50th, 75th and 90th percentile of views.
+      “Top quartile” means the top 25% of all new releases of the same type in the same half, so a title is only compared with what it competed against.
+      Groups under 15 titles are not benchmarked.</li>
+  </ol>
+
+  <h2>What this does not tell you</h2>
+  <ul>
+    <li><strong>No cost data.</strong> Netflix doesn’t publish what it pays. The benchmarks give the return side; the fee is the buyer’s own input.</li>
+    <li><strong>Selection.</strong> These are titles Netflix chose to commission or licence. Korean series outperform partly because Netflix buys the strongest ones.</li>
+    <li><strong>Global totals only.</strong> A title can be small globally and huge in one market. The Top 10 country data is the next layer.</li>
+    <li><strong>No genre field.</strong> Genre would need an outside source such as TMDB. It’s the next enrichment.</li>
+  </ul>
+
+  <h2>How I’d use it on an acquisition decision</h2>
+  <ul>
+    <li>Set the fee ceiling from the peer group’s median, and pay above it only with a specific reason to expect top-quartile performance.</li>
+    <li>Because about half of all views come from the top 10% of titles, build a slate that includes upside bets rather than only safe medians.</li>
+    <li>Review results inside their release window before calling a title a flop.</li>
+  </ul>
+
+  <p class="small">Next: <a href="../reach-vs-staying-power/">Reach vs staying power</a> · Code and data pipeline: <a href="https://github.com/Hongming97/portfolio" target="_blank" rel="noopener">GitHub repository</a> ·
+  Interactive version: <a href="#">Tableau Public</a></p>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <h2>Let’s connect</h2>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/hong-ming-chan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hong Ming Chan · Built on public Netflix data only. No employer or client data is used anywhere in this portfolio.</span>
+      <span>Design adapted from the JCREA portfolio template by Jayesh Patil (Figma Community)</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

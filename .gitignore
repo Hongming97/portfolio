@@ -1,0 +1,9 @@
+# Raw downloads (rebuild with src/fetch_data.ps1) and large regenerable files
+data/raw/
+data/processed/
+__pycache__/
+*.pyc
+
+# Private working notes and local tool settings: never publish
+CLAUDE.md
+.claude/

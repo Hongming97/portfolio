@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reach vs staying power | Hong Ming Chan</title>
+<meta name="description" content="2,592 Netflix Top 10 runs plotted by launch reach and weeks on chart, with a commercial action for each quadrant.">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+  .quad-cards .card h3 { display: flex; align-items: center; gap: 8px; }
+  .quad-cards .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+  .quad-cards .act { font-weight: 600; margin-top: 10px; margin-bottom: 4px; font-size: 14px; }
+  .quad-cards ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <nav class="navpill" aria-label="Main">
+    <div class="links">
+      <a class="nl" href="../../">Home</a>
+      <a class="nl" href="../../#services">What I do</a>
+      <a class="nl" href="../../#experience">Experience</a>
+    </div>
+    <a class="brand" href="../../"><span class="mark">HM</span>HONG MING</a>
+    <div class="links right">
+      <a class="nl active" href="../../#work">Work</a>
+      <a class="nl" href="../../#about">About</a>
+      <a class="nl cta" href="../../#contact">Contact</a>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Case study 2 · Content analytics</div>
+  <h1>Reach vs staying power</h1>
+  <p class="lede">Some titles open big and vanish. Others start quietly and hang on. I plotted 2,592 completed Netflix Top 10 runs
+  by launch reach and weeks on chart, split them into four quadrants, and gave each quadrant a commercial action.</p>
+  <p class="small muted">Data: Netflix Top 10 weekly global lists, July 2023 to November 2026, public. Built with Python; Tableau Public version linked below.</p>
+</header>
+
+<section aria-labelledby="answer">
+  <h2 id="answer">The short answer</h2>
+  <div class="grid-4">
+    <div class="card stat"><div class="value">72%</div><div class="label">of all Top 10 views go to franchise anchors, which are 30% of titles.</div></div>
+    <div class="card stat"><div class="value">63% vs 7%</div><div class="label">chance of an above-median run if launch reach is above vs below median. The first two weeks decide most of the outcome.</div></div>
+    <div class="card stat"><div class="value">3.6×</div><div class="label">more slow burners in non-English TV (9.3% of titles) than in English TV (2.6%). Many are dramas and anime that build over several weeks.</div></div>
+    <div class="card stat"><div class="value">48%</div><div class="label">of titles that reach the Top 10 are catalogue fillers: below-median reach and two weeks or less.</div></div>
+  </div>
+</section>
+
+<section aria-labelledby="map">
+  <h2 id="map">1. The map</h2>
+  <p class="prose">Each dot is one title’s run in one of Netflix’s four global lists. The dashed lines are that list’s medians,
+  so a non-English series is judged against other non-English series. Hover over a dot to see the title.</p>
+  <div class="card">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Top 10 list" id="list-seg"></div>
+    </div>
+    <div class="chart" id="chart-scatter"></div>
+    <p class="small muted" style="margin:8px 0 0">Launch reach on a log scale. Weeks are whole numbers, so dots are spread slightly up and down so they don’t sit on top of each other.</p>
+  </div>
+</section>
+
+<section aria-labelledby="value">
+  <h2 id="value">2. Where the views actually are</h2>
+  <p class="prose">Share of titles against share of the views those titles earned while in the Top 10, all four lists combined.</p>
+  <div class="card">
+    <div class="legend" id="legend-share"></div>
+    <div class="chart" id="chart-share"></div>
+    <details><summary>Show as table</summary><div class="table-scroll" id="table-share"></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="actions">
+  <h2 id="actions">3. What to do with each quadrant</h2>
+  <div class="grid-2 quad-cards" id="quad-cards"></div>
+</section>
+
+<section aria-labelledby="method" class="prose">
+  <h2 id="method">Method</h2>
+  <ol>
+    <li><strong>Runs.</strong> A run is one title (show plus season) in one list. I kept runs that debuted after Netflix began publishing
+      views for every list (June 2023) and that left the chart at least three weeks before the latest week, so their length is final.
+      <span id="m-excl"></span></li>
+    <li><strong>Reach.</strong> The higher of a title’s first two chart weeks. Netflix weeks run Monday to Sunday and most titles launch
+      Wednesday to Friday, so week one is usually a partial week. Using the better of weeks one and two means a Friday launch isn’t penalised.</li>
+    <li><strong>Staying power.</strong> Total weeks in the Top 10, including any re-entries.</li>
+    <li><strong>Quadrants.</strong> Each list is split at its own medians for reach and weeks. The weeks median is two in every list,
+      so “high staying power” means three weeks or more.</li>
+  </ol>
+  <h2>What this does not tell you</h2>
+  <ul>
+    <li><strong>Survivorship.</strong> Only titles that made the global Top 10 appear. Most of the catalogue never does.</li>
+    <li><strong>Global lists only.</strong> A title can be a slow burner in one country and invisible elsewhere. The country Top 10 lists are the next layer.</li>
+    <li><strong>Views outside the Top 10 are not counted.</strong> A long tail after a title drops off the chart is missing. Case study 1 covers half-year totals.</li>
+  </ul>
+  <p class="small">Previous: <a href="../content-value/">Which content is worth the money?</a> ·
+  Code: <a href="https://github.com/Hongming97/portfolio" target="_blank" rel="noopener">GitHub repository</a> · Interactive version: <a href="#">Tableau Public</a></p>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <h2>Let’s connect</h2>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/hong-ming-chan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hong Ming Chan · Built on public Netflix data only. No employer or client data is used anywhere in this portfolio.</span>
+      <span>Design adapted from the JCREA portfolio template by Jayesh Patil (Figma Community)</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
